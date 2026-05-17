@@ -10,6 +10,7 @@ from fastapi import (
 
 from sqlalchemy.orm import Session
 from sqlalchemy import func, extract, or_
+from sqlalchemy.orm import joinedload
 
 from app.core.dependencies import (
     get_db,
@@ -66,6 +67,7 @@ def calculate_budget_details(
     return {
         "id": budget.id,
         "category_id": budget.category_id,
+        "category": budget.category,
         "monthly_limit": budget.monthly_limit,
         "user_id": budget.user_id,
         "created_at": budget.created_at,
@@ -84,6 +86,7 @@ def get_budgets(
 ):
     budgets = (
         db.query(Budget)
+        .options(joinedload(Budget.category))
         .filter(Budget.user_id == current_user.id)
         .all()
     )

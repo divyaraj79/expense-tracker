@@ -6,6 +6,7 @@ from fastapi import (
 )
 
 from sqlalchemy.orm import Session
+from sqlalchemy.orm import joinedload
 from app.models.user import User
 from app.models.transaction import Transaction
 from app.models.enums import TransactionType
@@ -87,12 +88,18 @@ def list_transactions(
 ):
     query = (
         db.query(Transaction)
+        .options(joinedload(Transaction.category))
         .filter(Transaction.user_id == current_user.id)
     )
 
     if month:
         try:
             year, month_num = month.split("-")
+
+            month_num = int(month_num)
+
+            if month_num < 1 or month_num > 12:
+                raise ValueError
 
             query = query.filter(
                 extract("year", Transaction.date) == int(year),
@@ -135,6 +142,7 @@ def get_transaction_by_id(
 ):
     transaction = (
         db.query(Transaction)
+        .options(joinedload(Transaction.category))
         .filter(
             Transaction.id == transaction_id,
             Transaction.user_id == current_user.id,

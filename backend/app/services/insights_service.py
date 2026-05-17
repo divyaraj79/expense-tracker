@@ -63,17 +63,25 @@ def get_insights(
 
     category_spending = (
         db.query(
+            Category.id,
             Category.name,
             func.sum(Transaction.amount).label("total"),
         )
-        .join(Transaction, Transaction.category_id == Category.id)
+        .select_from(Transaction)
+        .outerjoin(
+            Category,
+            Transaction.category_id == Category.id,
+        )
         .filter(
             Transaction.user_id == user_id,
             Transaction.type == "expense",
             extract("month", Transaction.date) == now.month,
             extract("year", Transaction.date) == now.year,
         )
-        .group_by(Category.name)
+        .group_by(
+            Category.id,
+            Category.name,
+        )
         .all()
     )
 
@@ -95,7 +103,7 @@ def get_insights(
             (
                 row.total
                 for row in category_spending
-                if row.name == category_name
+                if row.id == budget.category_id
             ),
             0,
         )
@@ -197,7 +205,7 @@ def get_insights(
                 "type": "category",
                 "severity": "info",
                 "title": (
-                    f"{row.name} makes up {int(pct)}% of spending"
+                    f"{row.name or 'Uncategorized'} makes up {int(pct)}% of spending"
                 ),
                 "detail": (
                     "A large portion of your expenses "

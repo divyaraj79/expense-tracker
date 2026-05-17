@@ -4,6 +4,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import TransactionType
+from app.schemas.category import CategoryResponse
 
 
 class TransactionBase(BaseModel):
@@ -30,6 +31,7 @@ class TransactionUpdate(BaseModel):
 
 class TransactionResponse(TransactionBase):
     id: int
+    category: CategoryResponse | None = None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

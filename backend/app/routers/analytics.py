@@ -70,17 +70,25 @@ def get_summary(
 
     top_category = (
         db.query(
+            Category.id,
             Category.name,
             func.sum(Transaction.amount).label("total"),
         )
-        .join(Transaction, Transaction.category_id == Category.id)
+        .select_from(Transaction)
+        .outerjoin(
+            Category,
+            Transaction.category_id == Category.id,
+        )
         .filter(
             Transaction.user_id == current_user.id,
             Transaction.type == "expense",
             extract("month", Transaction.date) == now.month,
             extract("year", Transaction.date) == now.year,
         )
-        .group_by(Category.name)
+        .group_by(
+            Category.id,
+            Category.name,
+        )
         .order_by(func.sum(Transaction.amount).desc())
         .first()
     )
@@ -100,7 +108,7 @@ def get_summary(
         "balance": float(balance),
         "savings_rate": round(savings_rate, 2),
         "top_expense_category": (
-            top_category.name
+            (top_category.name or "Uncategorized")
             if top_category
             else None
         ),
@@ -179,17 +187,25 @@ def get_category_breakdown(
 
     rows = (
         db.query(
+            Category.id,
             Category.name,
             func.sum(Transaction.amount).label("total"),
         )
-        .join(Transaction, Transaction.category_id == Category.id)
+        .select_from(Transaction)
+        .outerjoin(
+            Category,
+            Transaction.category_id == Category.id,
+        )
         .filter(
             Transaction.user_id == current_user.id,
             Transaction.type == "expense",
             extract("month", Transaction.date) == now.month,
             extract("year", Transaction.date) == now.year,
         )
-        .group_by(Category.name)
+        .group_by(
+            Category.id,
+            Category.name,
+        )
         .order_by(func.sum(Transaction.amount).desc())
         .all()
     )
@@ -210,7 +226,7 @@ def get_category_breakdown(
             ) * 100
 
         result.append({
-            "category": row.name,
+            "category": row.name or "Uncategorized",
             "total": float(row.total),
             "pct": round(pct, 2),
         })

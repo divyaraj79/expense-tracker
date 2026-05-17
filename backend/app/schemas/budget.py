@@ -2,6 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
+from app.schemas.category import CategoryResponse
 
 
 class BudgetBase(BaseModel):
@@ -18,14 +19,14 @@ class BudgetUpdate(BaseModel):
         default=None,
         gt=0,
     )
-    category_id: int | None = None
 
 
 class BudgetResponse(BudgetBase):
-    spent: Decimal
-    utilization_pct: float
     id: int
     user_id: int
+    category: CategoryResponse
+    spent: Decimal
+    utilization_pct: float
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

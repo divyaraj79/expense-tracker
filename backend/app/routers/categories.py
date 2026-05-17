@@ -64,8 +64,11 @@ def create_category(
     existing_category = (
         db.query(Category)
         .filter(
-            Category.user_id == current_user.id,
             Category.name == category_data.name.strip(),
+            or_(
+                Category.user_id == current_user.id,
+                Category.user_id.is_(None),
+            ),
         )
         .first()
     )

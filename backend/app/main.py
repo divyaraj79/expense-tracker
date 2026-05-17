@@ -1,4 +1,7 @@
 from fastapi import FastAPI
+from fastapi import Request
+from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import engine
 from app.database import SessionLocal
@@ -17,31 +20,58 @@ import app.models
 def seed_categories():
     db = SessionLocal()
 
-    existing_categories = db.query(Category).first()
-
-    if existing_categories:
-        db.close()
-        return
-
     for category_data in DEFAULT_CATEGORIES:
-        category = Category(
-            name=category_data["name"],
-            icon=category_data["icon"],
-            color=category_data["color"],
-            is_default=True,
+        existing_category = (
+            db.query(Category)
+            .filter(
+                Category.name == category_data["name"],
+                Category.user_id.is_(None),
+            )
+            .first()
         )
 
-        db.add(category)
+        if not existing_category:
+            category = Category(
+                name=category_data["name"],
+                icon=category_data["icon"],
+                color=category_data["color"],
+                is_default=True,
+            )
+
+            db.add(category)
 
     db.commit()
     db.close()
 
 app = FastAPI()
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 @app.on_event("startup")
 def startup():
     Base.metadata.create_all(bind=engine)
     seed_categories()
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(
+    request: Request,
+    exc: Exception,
+):
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "Internal server error"
+        },
+    )
 
 
 app.include_router(auth_router)
@@ -52,6 +82,6 @@ app.include_router(analytics_router)
 app.include_router(insights_router)
 
 
-@app.get("/")
-def root():
-    return {"message": "Expense Tracker API running"}
+# @app.get("/")
+# def root():
+#     return {"message": "Expense Tracker API running"}

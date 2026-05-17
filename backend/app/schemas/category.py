@@ -17,5 +17,6 @@ class CategoryCreate(CategoryBase):
 class CategoryResponse(CategoryBase):
     id: int
     user_id: int | None = None
+    is_default: bool
 
     model_config = ConfigDict(from_attributes=True)
