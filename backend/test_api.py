@@ -107,7 +107,7 @@ transaction_response = requests.post(
         "amount": 500,
         "type": "expense",
         "note": "Testing transaction",
-        "date": "2026-05-17",
+        "date": "2025-05-17",
         "category_id": category_id,
     },
 )

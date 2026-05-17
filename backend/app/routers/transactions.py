@@ -69,9 +69,14 @@ def create_transaction(
 
     db.add(transaction)
     db.commit()
-    db.refresh(transaction)
 
-    return transaction
+    db.refresh(transaction)
+    return (
+        db.query(Transaction)
+        .options(joinedload(Transaction.category))
+        .filter(Transaction.id == transaction.id)
+        .first()
+    )
 
 
 
@@ -213,8 +218,12 @@ def update_transaction(
     db.commit()
 
     db.refresh(transaction)
-
-    return transaction
+    return (
+        db.query(Transaction)
+        .options(joinedload(Transaction.category))
+        .filter(Transaction.id == transaction.id)
+        .first()
+    )
 
 
 @router.delete(

@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi import Request
 from fastapi.responses import JSONResponse
+from fastapi import HTTPException as FastAPIHTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import engine
@@ -66,6 +67,8 @@ async def global_exception_handler(
     request: Request,
     exc: Exception,
 ):
+    if isinstance(exc, FastAPIHTTPException):
+        raise exc
     return JSONResponse(
         status_code=500,
         content={

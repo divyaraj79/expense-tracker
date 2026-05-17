@@ -1,4 +1,5 @@
 from datetime import datetime
+from datetime import date as dt_date
 from decimal import Decimal
 
 from sqlalchemy import (
@@ -14,6 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
 from app.models.enums import TransactionType
+
 
 
 class Transaction(Base):
@@ -65,8 +67,8 @@ class Transaction(Base):
         nullable=True,
     )
 
-    date: Mapped[datetime] = mapped_column(
-        DateTime,
+    date: Mapped[dt_date] = mapped_column(
+        Date,
         nullable=False,
         index=True,
     )
