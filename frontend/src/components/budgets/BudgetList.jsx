@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
-import { staggerContainer } from '../../utils/variants'
-import BudgetCard from './BudgetCard'
+import { staggerContainer, fadeUp } from '../../utils/variants'
+import BudgetCard, { OverallBudgetCard, SetOverallPrompt } from './BudgetCard'
 import EmptyState from '../ui/EmptyState'
 import { SectionSpinner } from '../ui/Spinner'
 
@@ -14,38 +14,90 @@ function TargetIcon() {
   )
 }
 
-export default function BudgetList({ data, isLoading, onEdit, onDelete }) {
+export default function BudgetList({ data, isLoading, onEdit, onDelete, onSetOverall }) {
   if (isLoading) return <SectionSpinner height="240px" />
 
-  if (!data?.length) {
-    return (
-      <EmptyState
-        icon={<TargetIcon />}
-        title="No budgets set"
-        description="Create a budget to start tracking your spending limits by category."
-      />
-    )
-  }
+  const overallBudget    = data?.find((b) => b.category_id == null)
+  const categoryBudgets  = data?.filter((b) => b.category_id != null) ?? []
+  const hasAnyBudget     = !!data?.length
 
   return (
     <motion.div
       variants={staggerContainer}
       initial="hidden"
       animate="visible"
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-        gap: '16px',
-      }}
+      style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
     >
-      {data.map((budget) => (
-        <BudgetCard
-          key={budget.id}
-          budget={budget}
-          onEdit={onEdit}
-          onDelete={onDelete}
-        />
-      ))}
+      {/* ── Overall slot ── */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <p style={{
+          fontSize: '0.72rem',
+          fontWeight: 500,
+          color: 'var(--clr-text-3)',
+          textTransform: 'uppercase',
+          letterSpacing: '0.06em',
+          margin: 0,
+        }}>
+          Overall
+        </p>
+        {overallBudget
+          ? <OverallBudgetCard budget={overallBudget} onEdit={onEdit} onDelete={onDelete} />
+          : <SetOverallPrompt onClick={onSetOverall} />
+        }
+      </div>
+
+      {/* ── Category budgets ── */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <p style={{
+          fontSize: '0.72rem',
+          fontWeight: 500,
+          color: 'var(--clr-text-3)',
+          textTransform: 'uppercase',
+          letterSpacing: '0.06em',
+          margin: 0,
+        }}>
+          By Category
+        </p>
+
+        {categoryBudgets.length === 0 ? (
+          <motion.div variants={fadeUp}>
+            <EmptyState
+              icon={<TargetIcon />}
+              title="No category budgets yet"
+              description="Add budgets for individual categories to track specific spending areas."
+            />
+          </motion.div>
+        ) : (
+          <motion.div
+            variants={staggerContainer}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+              gap: '16px',
+            }}
+          >
+            {categoryBudgets.map((budget) => (
+              <BudgetCard
+                key={budget.id}
+                budget={budget}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
+            ))}
+          </motion.div>
+        )}
+      </div>
+
+      {/* Edge case: truly no budgets at all */}
+      {!hasAnyBudget && (
+        <motion.div variants={fadeUp} style={{ marginTop: '-16px' }}>
+          <EmptyState
+            icon={<TargetIcon />}
+            title="No budgets set"
+            description="Start by setting an overall monthly budget above, then add category budgets."
+          />
+        </motion.div>
+      )}
     </motion.div>
   )
 }

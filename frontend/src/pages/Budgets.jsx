@@ -18,18 +18,42 @@ import BudgetForm from '../components/budgets/BudgetForm'
 export default function Budgets() {
   const toast = useToast()
 
-  const [modalOpen, setModalOpen]   = useState(false)
-  const [editing,   setEditing]     = useState(null)
-  const [deleting,  setDeleting]    = useState(null)
+  const [modalOpen,     setModalOpen]     = useState(false)
+  const [editing,       setEditing]       = useState(null)
+  const [deleting,      setDeleting]      = useState(null)
+  const [presetOverall, setPresetOverall] = useState(false)
 
-  const { data, isLoading }   = useBudgets()
-  const createMutation        = useCreateBudget()
-  const updateMutation        = useUpdateBudget()
-  const deleteMutation        = useDeleteBudget()
+  const { data, isLoading }  = useBudgets()
+  const createMutation       = useCreateBudget()
+  const updateMutation       = useUpdateBudget()
+  const deleteMutation       = useDeleteBudget()
 
-  function openCreate() { setEditing(null); setModalOpen(true) }
-  function openEdit(b)  { setEditing(b);    setModalOpen(true) }
-  function closeModal() { setModalOpen(false); setEditing(null) }
+  const overallBudget = data?.find((b) => b.category_id == null)
+  const hasOverall    = !!overallBudget
+
+  function openCreate() {
+    setEditing(null)
+    setPresetOverall(false)
+    setModalOpen(true)
+  }
+
+  function openSetOverall() {
+    setEditing(null)
+    setPresetOverall(true)
+    setModalOpen(true)
+  }
+
+  function openEdit(b) {
+    setEditing(b)
+    setPresetOverall(false)
+    setModalOpen(true)
+  }
+
+  function closeModal() {
+    setModalOpen(false)
+    setEditing(null)
+    setPresetOverall(false)
+  }
 
   function handleFormSubmit(formData) {
     if (editing) {
@@ -58,33 +82,17 @@ export default function Budgets() {
 
   const isSubmitting = createMutation.isPending || updateMutation.isPending
 
-  // Summary stats across all budgets
-  // const totalLimit = data?.reduce((s, b) => s + (parseFloat(b.monthly_limit) || 0), 0) ?? 0
-  // const totalSpent = data?.reduce((s, b) => s + (parseFloat(b.spent) || 0), 0) ?? 0
-  // const overCount  = data?.filter((b) => (parseFloat(b.spent) || 0) > (parseFloat(b.monthly_limit) || 0)).length ?? 0
-const overallBudget = data?.find(
-  (b) => b.category_id == null
-)
+  // Summary numbers
+  const totalLimit = hasOverall
+    ? parseFloat(overallBudget.monthly_limit) || 0
+    : data?.reduce((s, b) => s + (parseFloat(b.monthly_limit) || 0), 0) ?? 0
 
-const totalLimit = overallBudget
-  ? parseFloat(overallBudget.monthly_limit) || 0
-  : data?.reduce(
-      (s, b) => s + (parseFloat(b.monthly_limit) || 0),
-      0
-    ) ?? 0
+  const totalSpent = hasOverall
+    ? parseFloat(overallBudget.spent) || 0
+    : data?.reduce((s, b) => s + (parseFloat(b.spent) || 0), 0) ?? 0
 
-const totalSpent = overallBudget
-  ? parseFloat(overallBudget.spent) || 0
-  : data?.reduce(
-      (s, b) => s + (parseFloat(b.spent) || 0),
-      0
-    ) ?? 0
-
-const overCount =
-  data?.filter(
-    (b) =>
-      (parseFloat(b.spent) || 0) >
-      (parseFloat(b.monthly_limit) || 0)
+  const overCount = data?.filter(
+    (b) => (parseFloat(b.spent) || 0) > (parseFloat(b.monthly_limit) || 0)
   ).length ?? 0
 
   return (
@@ -122,7 +130,7 @@ const overCount =
           </Button>
         </motion.div>
 
-        {/* Summary strip — only shown when there's data */}
+        {/* Summary strip */}
         {!!data?.length && (
           <motion.div
             variants={fadeUp}
@@ -132,11 +140,7 @@ const overCount =
               gap: '12px',
             }}
           >
-            <SummaryChip
-              label="Total budgeted"
-              value={fmt(totalLimit)}
-              color="var(--clr-text-2)"
-            />
+            <SummaryChip label="Total budgeted" value={fmt(totalLimit)} color="var(--clr-text-2)" />
             <SummaryChip
               label="Total spent"
               value={fmt(totalSpent)}
@@ -150,12 +154,13 @@ const overCount =
           </motion.div>
         )}
 
-        {/* Budget grid */}
+        {/* Budget list */}
         <BudgetList
           data={data}
           isLoading={isLoading}
           onEdit={openEdit}
           onDelete={setDeleting}
+          onSetOverall={openSetOverall}
         />
       </motion.div>
 
@@ -163,13 +168,20 @@ const overCount =
       <Modal
         open={modalOpen}
         onClose={closeModal}
-        title={editing ? 'Edit budget' : 'New budget'}
+        title={editing
+          ? 'Edit budget'
+          : presetOverall
+          ? 'Set overall budget'
+          : 'New budget'
+        }
       >
         <BudgetForm
           initial={editing}
           onSubmit={handleFormSubmit}
           onCancel={closeModal}
           isSubmitting={isSubmitting}
+          hasOverall={hasOverall}
+          presetOverall={presetOverall}
         />
       </Modal>
 

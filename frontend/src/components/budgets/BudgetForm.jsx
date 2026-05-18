@@ -7,70 +7,97 @@ const EMPTY_FORM = {
   monthly_limit: '',
 }
 
-export default function BudgetForm({ initial, onSubmit, onCancel, isSubmitting }) {
+export default function BudgetForm({ initial, onSubmit, onCancel, isSubmitting, hasOverall, presetOverall }) {
   const [form, setForm] = useState(EMPTY_FORM)
   const { data: categories = [] } = useCategories()
+
+  const isEditing = !!initial
 
   useEffect(() => {
     if (initial) {
       setForm({
-        // category_id: initial.category_id != null ? String(initial.category_id) : '',
         category_id: initial.category?.id != null
           ? String(initial.category.id)
           : initial.category_id != null
           ? String(initial.category_id)
           : '',
-        monthly_limit:      initial.monthly_limit      != null ? String(initial.monthly_limit)      : '',
+        monthly_limit: initial.monthly_limit != null ? String(initial.monthly_limit) : '',
       })
+    } else if (presetOverall) {
+      // opened from "Set overall budget" prompt — pre-select Overall
+      setForm({ ...EMPTY_FORM, category_id: '' })
     } else {
       setForm(EMPTY_FORM)
     }
-  }, [initial])
+  }, [initial, presetOverall])
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }))
 
   const handleSubmit = (e) => {
     e.preventDefault()
     onSubmit({
-      monthly_limit:      parseFloat(form.monthly_limit),
+      monthly_limit: parseFloat(form.monthly_limit),
       category_id: form.category_id ? parseInt(form.category_id) : null,
     })
   }
+
+  // What label to show for the locked category when editing
+  const editingLabel = isEditing
+    ? (initial.category?.name
+        ? `${initial.category.icon ? initial.category.icon + ' ' : ''}${initial.category.name}`
+        : '📊 Overall (all categories)')
+    : null
 
   return (
     <form onSubmit={handleSubmit}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
-        {/* Category */}
+        {/* Category — locked when editing, selectable when creating */}
         <div>
           <label style={labelStyle}>Category</label>
-          <select
-            value={form.category_id}
-            onChange={(e) => set('category_id', e.target.value)}
-          >
-            <option value="">📊 Overall (all categories)</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.icon ? `${c.icon} ` : ''}{c.name}
-              </option>
-            ))}
-          </select>
+
+          {isEditing ? (
+            // Locked display — not a dropdown
+            <div style={{
+              padding: '9px 12px',
+              background: 'var(--clr-surface-2)',
+              border: '1px solid var(--clr-border)',
+              borderRadius: 'var(--radius-md)',
+              fontSize: '0.875rem',
+              color: 'var(--clr-text-2)',
+            }}>
+              {editingLabel}
+            </div>
+          ) : (
+            <select
+              value={form.category_id}
+              onChange={(e) => set('category_id', e.target.value)}
+            >
+              {/* Hide Overall option if one already exists */}
+              {!hasOverall && (
+                <option value="">📊 Overall (all categories)</option>
+              )}
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.icon ? `${c.icon} ` : ''}{c.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
-        {/* Amount */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-          <div>
-            <label style={labelStyle}>Limit (₹)</label>
-            <input
-              type="number"
-              value={form.monthly_limit}
-              onChange={(e) => set('monthly_limit', e.target.value)}
-              placeholder="0"
-              required
-              min="1"
-              step="1"
-            />
-          </div>
+        {/* Limit */}
+        <div>
+          <label style={labelStyle}>Monthly Limit (₹)</label>
+          <input
+            type="number"
+            value={form.monthly_limit}
+            onChange={(e) => set('monthly_limit', e.target.value)}
+            placeholder="0"
+            required
+            min="1"
+            step="1"
+          />
         </div>
 
         {/* Actions */}
@@ -79,7 +106,7 @@ export default function BudgetForm({ initial, onSubmit, onCancel, isSubmitting }
             Cancel
           </Button>
           <Button variant="primary" type="submit" loading={isSubmitting} disabled={isSubmitting}>
-            {initial ? 'Save changes' : 'Create budget'}
+            {isEditing ? 'Save changes' : 'Create budget'}
           </Button>
         </div>
 
