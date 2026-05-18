@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import SessionLocal
 from app.models.user import User
-from app.core.security import ALGORITHM
 
 
 oauth2_scheme = OAuth2PasswordBearer(
@@ -38,7 +37,7 @@ def get_current_user(
         payload = jwt.decode(
             token,
             settings.JWT_SECRET,
-            algorithms=[ALGORITHM],
+            algorithms=[settings.ALGORITHM],
         )
 
         user_id = payload.get("sub")
@@ -48,7 +47,6 @@ def get_current_user(
 
     except JWTError:
         raise credentials_exception
-
 
     try:
         user_id = int(user_id)
@@ -66,5 +64,5 @@ def get_current_user(
 
     if not user.is_active:
         raise credentials_exception
-    
+
     return user

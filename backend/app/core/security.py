@@ -11,8 +11,6 @@ pwd_context = CryptContext(
     deprecated="auto",
 )
 
-ALGORITHM = "HS256"
-
 
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
@@ -35,7 +33,7 @@ def create_access_token(
     to_encode = data.copy()
 
     expire = datetime.now(timezone.utc) + (
-        expires_delta or timedelta(days=7)
+        expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     )
 
     to_encode.update({"exp": expire})
@@ -43,7 +41,7 @@ def create_access_token(
     encoded_jwt = jwt.encode(
         to_encode,
         settings.JWT_SECRET,
-        algorithm=ALGORITHM,
+        algorithm=settings.ALGORITHM,
     )
 
     return encoded_jwt

@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { fadeUp } from '../../utils/variants'
-import AmountBadge from '../ui/AmoutBadge'
+import AmountBadge from '../ui/AmountBadge'
 import CategoryPill from '../ui/CategoryPill'
 
 function EditIcon() {

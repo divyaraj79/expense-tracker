@@ -59,9 +59,33 @@ export default function Budgets() {
   const isSubmitting = createMutation.isPending || updateMutation.isPending
 
   // Summary stats across all budgets
-  const totalLimit = data?.reduce((s, b) => s + (parseFloat(b.monthly_limit) || 0), 0) ?? 0
-  const totalSpent = data?.reduce((s, b) => s + (parseFloat(b.spent) || 0), 0) ?? 0
-  const overCount  = data?.filter((b) => (parseFloat(b.spent) || 0) > (parseFloat(b.monthly_limit) || 0)).length ?? 0
+  // const totalLimit = data?.reduce((s, b) => s + (parseFloat(b.monthly_limit) || 0), 0) ?? 0
+  // const totalSpent = data?.reduce((s, b) => s + (parseFloat(b.spent) || 0), 0) ?? 0
+  // const overCount  = data?.filter((b) => (parseFloat(b.spent) || 0) > (parseFloat(b.monthly_limit) || 0)).length ?? 0
+const overallBudget = data?.find(
+  (b) => b.category_id == null
+)
+
+const totalLimit = overallBudget
+  ? parseFloat(overallBudget.monthly_limit) || 0
+  : data?.reduce(
+      (s, b) => s + (parseFloat(b.monthly_limit) || 0),
+      0
+    ) ?? 0
+
+const totalSpent = overallBudget
+  ? parseFloat(overallBudget.spent) || 0
+  : data?.reduce(
+      (s, b) => s + (parseFloat(b.spent) || 0),
+      0
+    ) ?? 0
+
+const overCount =
+  data?.filter(
+    (b) =>
+      (parseFloat(b.spent) || 0) >
+      (parseFloat(b.monthly_limit) || 0)
+  ).length ?? 0
 
   return (
     <>
