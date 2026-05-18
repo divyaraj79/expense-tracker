@@ -1,11 +1,10 @@
-from fastapi import FastAPI
-from fastapi import Request
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, HTTPException as FastAPIHTTPException
 from fastapi.responses import JSONResponse
-from fastapi import HTTPException as FastAPIHTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database import engine
-from app.database import SessionLocal
+from app.database import engine, SessionLocal
 from app.models.base import Base
 from app.models.category import Category
 from app.routers.auth import router as auth_router
@@ -17,6 +16,7 @@ from app.routers.insights import router as insights_router
 from app.seed.categories import DEFAULT_CATEGORIES
 
 import app.models
+
 
 def seed_categories():
     db = SessionLocal()
@@ -44,7 +44,17 @@ def seed_categories():
     db.commit()
     db.close()
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    Base.metadata.create_all(bind=engine)
+    seed_categories()
+    yield
+    # Shutdown (nothing to clean up for now)
+
+
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -55,11 +65,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-@app.on_event("startup")
-def startup():
-    Base.metadata.create_all(bind=engine)
-    seed_categories()
 
 
 @app.exception_handler(Exception)

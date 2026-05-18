@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from calendar import monthrange
 
 from sqlalchemy.orm import Session
@@ -13,7 +13,7 @@ def get_insights(
     db: Session,
     user_id: int,
 ):
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
 
     current_month_expense = (
         db.query(

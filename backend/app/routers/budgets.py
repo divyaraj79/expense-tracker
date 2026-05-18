@@ -1,5 +1,5 @@
 from decimal import Decimal
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import (
     APIRouter,
@@ -39,7 +39,7 @@ def calculate_budget_details(
     db: Session,
     budget: Budget,
 ):
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
 
     q = (
         db.query(func.coalesce(func.sum(Transaction.amount), 0))
