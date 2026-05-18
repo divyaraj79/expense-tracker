@@ -56,8 +56,6 @@ def calculate_budget_details(
 
     spent = Decimal(q.scalar())
 
-    spent = Decimal(spent)
-
     utilization_pct = 0
 
     if budget.monthly_limit > 0:

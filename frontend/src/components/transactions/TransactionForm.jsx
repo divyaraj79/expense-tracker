@@ -98,7 +98,7 @@ export default function TransactionForm({ initial, onSubmit, onCancel, isSubmitt
 
         {/* Description */}
         <div>
-          <label style={labelStyle}>title</label>
+          <label style={labelStyle}>Title</label>
           <input
             type="text"
             value={form.title}

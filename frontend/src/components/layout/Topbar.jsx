@@ -6,6 +6,7 @@ const PAGE_TITLES = {
   '/dashboard': 'Dashboard',
   '/transactions': 'Transactions',
   '/budgets': 'Budgets',
+  '/about': 'About',
 }
 
 export default function Topbar() {

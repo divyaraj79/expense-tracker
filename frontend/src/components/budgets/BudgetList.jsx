@@ -17,9 +17,9 @@ function TargetIcon() {
 export default function BudgetList({ data, isLoading, onEdit, onDelete, onSetOverall }) {
   if (isLoading) return <SectionSpinner height="240px" />
 
-  const overallBudget    = data?.find((b) => b.category_id == null)
-  const categoryBudgets  = data?.filter((b) => b.category_id != null) ?? []
-  const hasAnyBudget     = !!data?.length
+  const overallBudget   = data?.find((b) => b.category_id == null)
+  const categoryBudgets = data?.filter((b) => b.category_id != null) ?? []
+  const hasAnyBudget    = !!data?.length
 
   return (
     <motion.div
@@ -28,14 +28,12 @@ export default function BudgetList({ data, isLoading, onEdit, onDelete, onSetOve
       animate="visible"
       style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
     >
-      {/* ── Overall slot ── */}
+      {/* Overall slot */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <p style={{
-          fontSize: '0.72rem',
-          fontWeight: 500,
+          fontSize: '0.72rem', fontWeight: 500,
           color: 'var(--clr-text-3)',
-          textTransform: 'uppercase',
-          letterSpacing: '0.06em',
+          textTransform: 'uppercase', letterSpacing: '0.06em',
           margin: 0,
         }}>
           Overall
@@ -46,20 +44,28 @@ export default function BudgetList({ data, isLoading, onEdit, onDelete, onSetOve
         }
       </div>
 
-      {/* ── Category budgets ── */}
+      {/* Category budgets */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <p style={{
-          fontSize: '0.72rem',
-          fontWeight: 500,
+          fontSize: '0.72rem', fontWeight: 500,
           color: 'var(--clr-text-3)',
-          textTransform: 'uppercase',
-          letterSpacing: '0.06em',
+          textTransform: 'uppercase', letterSpacing: '0.06em',
           margin: 0,
         }}>
           By Category
         </p>
 
-        {categoryBudgets.length === 0 ? (
+        {categoryBudgets.length === 0 && !hasAnyBudget ? (
+          // No budgets at all — single empty state
+          <motion.div variants={fadeUp}>
+            <EmptyState
+              icon={<TargetIcon />}
+              title="No budgets set"
+              description="Start by setting an overall monthly budget above, then add budgets for individual categories."
+            />
+          </motion.div>
+        ) : categoryBudgets.length === 0 ? (
+          // Overall exists but no category budgets
           <motion.div variants={fadeUp}>
             <EmptyState
               icon={<TargetIcon />}
@@ -87,17 +93,6 @@ export default function BudgetList({ data, isLoading, onEdit, onDelete, onSetOve
           </motion.div>
         )}
       </div>
-
-      {/* Edge case: truly no budgets at all */}
-      {!hasAnyBudget && (
-        <motion.div variants={fadeUp} style={{ marginTop: '-16px' }}>
-          <EmptyState
-            icon={<TargetIcon />}
-            title="No budgets set"
-            description="Start by setting an overall monthly budget above, then add category budgets."
-          />
-        </motion.div>
-      )}
     </motion.div>
   )
 }

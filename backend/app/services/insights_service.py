@@ -113,9 +113,7 @@ def get_insights(
                 0,
             )
 
-        utilization = (
-            spent / budget.monthly_limit
-        ) * 100
+        utilization = (float(spent) / float(budget.monthly_limit)) * 100 if budget.monthly_limit > 0 else 0
 
         if utilization >= 80:
             severity = (

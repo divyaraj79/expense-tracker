@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useLocation } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
+import Footer from './Footer'
 import { fadeUp } from '../../utils/variants'
 
 export default function AppLayout() {
@@ -12,7 +13,6 @@ export default function AppLayout() {
     <div style={{ display: 'flex', minHeight: '100svh', background: 'var(--clr-bg)' }}>
       <Sidebar />
 
-      {/* Main content — offset by sidebar width */}
       <div style={{
         flex: 1,
         marginLeft: 'var(--sidebar-width)',
@@ -22,7 +22,7 @@ export default function AppLayout() {
       }}>
         <Topbar />
 
-        <main style={{ flex: 1, padding: '28px', overflowY: 'auto' }}>
+        <main style={{ flex: 1, padding: '28px', overflowY: 'auto', minHeight: 'calc(100svh - var(--topbar-height))' }}>
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -35,6 +35,8 @@ export default function AppLayout() {
             </motion.div>
           </AnimatePresence>
         </main>
+
+        <Footer />
       </div>
     </div>
   )

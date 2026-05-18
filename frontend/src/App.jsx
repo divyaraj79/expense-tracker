@@ -8,6 +8,7 @@ import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import Transactions from './pages/Transactions'
 import Budgets from './pages/Budgets'
+import About from './pages/About'
 
 function ProtectedRoute({ children }) {
   const token = useAuthStore((s) => s.token)
@@ -55,6 +56,7 @@ export default function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/transactions" element={<Transactions />} />
         <Route path="/budgets" element={<Budgets />} />
+        <Route path="/about" element={<About />} />
       </Route>
 
       {/* Default redirects */}
