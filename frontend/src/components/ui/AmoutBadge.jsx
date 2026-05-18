@@ -16,7 +16,7 @@ export default function AmountBadge({ amount, type, size = 'md' }) {
     currency: 'INR',
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(Math.abs(amount))
+  }).format(Math.abs(Number(amount) || 0))
 
   return (
     <span style={{

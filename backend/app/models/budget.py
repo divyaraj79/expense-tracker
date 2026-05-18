@@ -55,9 +55,9 @@ class Budget(Base):
         index=True,
     )
 
-    category_id: Mapped[int] = mapped_column(
-        ForeignKey("categories.id", ondelete="RESTRICT"),
-        nullable=False,
+    category_id: Mapped[int | None] = mapped_column(
+        ForeignKey("categories.id", ondelete="SET NULL"),
+        nullable=True,
     )
 
     user = relationship(

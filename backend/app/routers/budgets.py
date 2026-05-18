@@ -41,19 +41,20 @@ def calculate_budget_details(
 ):
     now = datetime.utcnow()
 
-    spent = (
-        db.query(
-            func.coalesce(func.sum(Transaction.amount), 0)
-        )
+    q = (
+        db.query(func.coalesce(func.sum(Transaction.amount), 0))
         .filter(
             Transaction.user_id == budget.user_id,
-            Transaction.category_id == budget.category_id,
             Transaction.type == "expense",
             extract("month", Transaction.date) == now.month,
             extract("year", Transaction.date) == now.year,
         )
-        .scalar()
     )
+    # If budget is category-specific, filter to that category only
+    if budget.category_id is not None:
+        q = q.filter(Transaction.category_id == budget.category_id)
+
+    spent = Decimal(q.scalar())
 
     spent = Decimal(spent)
 
@@ -107,29 +108,31 @@ def create_budget(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    category = (
-        db.query(Category)
-        .filter(
-            Category.id == budget_data.category_id,
-            or_(
-                Category.user_id == current_user.id,
-                Category.user_id.is_(None),
-            ),
+    if budget_data.category_id is not None:
+        category = (
+            db.query(Category)
+            .filter(
+                Category.id == budget_data.category_id,
+                or_(
+                    Category.user_id == current_user.id,
+                    Category.user_id.is_(None),
+                ),
+            )
+            .first()
         )
-        .first()
-    )
-
-    if category is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid category",
-        )
+        if category is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid category",
+            )
 
     existing_budget = (
         db.query(Budget)
         .filter(
             Budget.user_id == current_user.id,
-            Budget.category_id == budget_data.category_id,
+            Budget.category_id == budget_data.category_id
+            if budget_data.category_id is not None
+            else Budget.category_id.is_(None),
         )
         .first()
     )

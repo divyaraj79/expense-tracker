@@ -59,9 +59,9 @@ export default function Budgets() {
   const isSubmitting = createMutation.isPending || updateMutation.isPending
 
   // Summary stats across all budgets
-  const totalLimit = data?.reduce((s, b) => s + (b.amount ?? 0), 0) ?? 0
-  const totalSpent = data?.reduce((s, b) => s + (b.monthly_limit  ?? 0), 0) ?? 0
-  const overCount  = data?.filter((b)  => (b.monthly_limit ?? 0) > (b.amount ?? 0)).length ?? 0
+  const totalLimit = data?.reduce((s, b) => s + (parseFloat(b.monthly_limit) || 0), 0) ?? 0
+  const totalSpent = data?.reduce((s, b) => s + (parseFloat(b.spent) || 0), 0) ?? 0
+  const overCount  = data?.filter((b) => (parseFloat(b.spent) || 0) > (parseFloat(b.monthly_limit) || 0)).length ?? 0
 
   return (
     <>

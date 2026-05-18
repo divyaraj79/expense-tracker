@@ -29,8 +29,8 @@ function fmt(n) {
 }
 
 export default function BudgetCard({ budget, onEdit, onDelete }) {
-  const spent   = budget.spent   ?? 0
-  const limit   = budget.monthly_limit  ?? 0
+  const spent   = parseFloat(budget.spent)         || 0
+  const limit   = parseFloat(budget.monthly_limit) || 0
   const pct     = limit > 0 ? Math.min((spent / limit) * 100, 100) : 0
   const over    = spent > limit
 

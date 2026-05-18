@@ -62,19 +62,19 @@ def startup():
     seed_categories()
 
 
-# @app.exception_handler(Exception)
-# async def global_exception_handler(
-#     request: Request,
-#     exc: Exception,
-# ):
-#     if isinstance(exc, FastAPIHTTPException):
-#         raise exc
-#     return JSONResponse(
-#         status_code=500,
-#         content={
-#             "detail": "Internal server error"
-#         },
-#     )
+@app.exception_handler(Exception)
+async def global_exception_handler(
+    request: Request,
+    exc: Exception,
+):
+    if isinstance(exc, FastAPIHTTPException):
+        raise exc
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "Internal server error"
+        },
+    )
 
 
 app.include_router(auth_router)
@@ -83,8 +83,3 @@ app.include_router(categories_router)
 app.include_router(budgets_router)
 app.include_router(analytics_router)
 app.include_router(insights_router)
-
-
-# @app.get("/")
-# def root():
-#     return {"message": "Expense Tracker API running"}

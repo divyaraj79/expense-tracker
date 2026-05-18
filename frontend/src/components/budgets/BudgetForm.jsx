@@ -48,7 +48,7 @@ export default function BudgetForm({ initial, onSubmit, onCancel, isSubmitting }
             value={form.category_id}
             onChange={(e) => set('category_id', e.target.value)}
           >
-            <option value="">Overall / no category</option>
+            <option value="">📊 Overall (all categories)</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.icon ? `${c.icon} ` : ''}{c.name}

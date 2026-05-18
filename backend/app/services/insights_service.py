@@ -90,7 +90,7 @@ def get_insights(
             Budget,
             Category.name,
         )
-        .join(Category, Budget.category_id == Category.id)
+        .outerjoin(Category, Budget.category_id == Category.id)
         .filter(Budget.user_id == user_id)
         .all()
     )
@@ -99,14 +99,19 @@ def get_insights(
 
     # RULE 1 — Budget alerts
     for budget, category_name in budgets:
-        spent = next(
-            (
-                row.total
-                for row in category_spending
-                if row.id == budget.category_id
-            ),
-            0,
-        )
+        if budget.category_id is None:
+            # Overall budget — compare against total monthly expense
+            spent = current_month_expense
+            category_name = "Overall"
+        else:
+            spent = next(
+                (
+                    row.total
+                    for row in category_spending
+                    if row.id == budget.category_id
+                ),
+                0,
+            )
 
         utilization = (
             spent / budget.monthly_limit

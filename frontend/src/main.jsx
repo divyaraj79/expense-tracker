@@ -7,25 +7,15 @@ import './index.css'
 import App from './App.jsx'
 
 // original
-// const queryClient = new QueryClient({
-//   defaultOptions: {
-//     queries: {
-//       retry: 1,
-//       staleTime: 30_000,
-//       refetchOnWindowFocus: false,
-//     },
-//   },
-// })
-
-// for debugging
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: false,
+      retry: 1,
+      staleTime: 30_000,
       refetchOnWindowFocus: false,
     },
   },
-});
+})
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

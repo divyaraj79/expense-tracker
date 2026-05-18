@@ -7,7 +7,7 @@ from app.schemas.category import CategoryResponse
 
 class BudgetBase(BaseModel):
     monthly_limit: Decimal = Field(gt=0)
-    category_id: int
+    category_id: int | None = None
 
 
 class BudgetCreate(BudgetBase):
@@ -24,7 +24,7 @@ class BudgetUpdate(BaseModel):
 class BudgetResponse(BudgetBase):
     id: int
     user_id: int
-    category: CategoryResponse
+    category: CategoryResponse | None = None
     spent: Decimal
     utilization_pct: float
     created_at: datetime
