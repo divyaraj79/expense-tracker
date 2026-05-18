@@ -80,7 +80,7 @@ def seed():
     print("Creating users...")
 
     alice = User(
-        full_name="Alice Sharma",
+        full_name="Alice",
         email="alice@demo.com",
         hashed_password=hash_password("demo1234"),
         is_active=True,
