@@ -62,19 +62,19 @@ def startup():
     seed_categories()
 
 
-@app.exception_handler(Exception)
-async def global_exception_handler(
-    request: Request,
-    exc: Exception,
-):
-    if isinstance(exc, FastAPIHTTPException):
-        raise exc
-    return JSONResponse(
-        status_code=500,
-        content={
-            "detail": "Internal server error"
-        },
-    )
+# @app.exception_handler(Exception)
+# async def global_exception_handler(
+#     request: Request,
+#     exc: Exception,
+# ):
+#     if isinstance(exc, FastAPIHTTPException):
+#         raise exc
+#     return JSONResponse(
+#         status_code=500,
+#         content={
+#             "detail": "Internal server error"
+#         },
+#     )
 
 
 app.include_router(auth_router)
